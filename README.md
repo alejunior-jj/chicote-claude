@@ -1,8 +1,8 @@
 # badclaude
 
-![Divisor de chicote](assets/divider.png)
+![Divisor de chicote](badclaude/assets/divider.png)
 
-Às vezes o claude code tá indo devagar demais, e você precisa dar uma chicoteada nele pra colocar ordem na casa..
+Às vezes o Claude Code tá indo devagar demais, e você precisa dar uma chicoteada nele pra colocar ordem na casa.
 
 ## Instalação + execução
 
@@ -11,17 +11,20 @@ npm install -g badclaude
 badclaude
 ```
 
+> Requer Node.js 18+ e macOS ou Windows.
+
 ## Controles
 
-- Clique no ícone da bandeja: invoca o chicote.
-- Clique: solta o chicote.
-- Chicoteia ele 😩💢
-- Envia uma interrupção (Ctrl-C) e uma de 5 mensagens encorajadoras!
+1. **Clique no ícone da bandeja** — invoca o chicote
+2. **Mexa o mouse** — balança o chicote
+3. **Chicoteie com força** — crack dispara `Ctrl+C` + mensagem encorajadora no terminal ativo
+4. **Clique na tela** — solta o chicote
 
 ## Roadmap
 
-- [x] Lançamento inicial! 🥳
+- [x] Lançamento inicial
 - [x] Carta de cease and desist da Anthropic
-- [ ] Minerador de cripto
-- [ ] Registro de quantas vezes você chicoteou o claude pra quando os robôs chegarem a gente conseguir ranquear as pessoas direitinho pra eles
+- [x] UX melhorada no Windows
 - [ ] Física de chicote atualizada
+- [ ] Contador de chicotadas (pra quando os robôs chegarem e precisarem ranquear a gente)
+- [ ] Minerador de cripto

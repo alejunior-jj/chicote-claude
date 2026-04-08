@@ -5,10 +5,29 @@
   * { margin: 0; padding: 0; cursor: none; }
   html, body { overflow: hidden; background: transparent; width: 100%; height: 100%; }
   canvas { display: block; }
+  #crack-msg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 72px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 20px #f00, 4px 4px 0 #900;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.08s ease-in;
+    white-space: nowrap;
+  }
+  #crack-msg.show {
+    opacity: 1;
+  }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="crack-msg"></div>
 <script>
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -86,6 +105,20 @@ let handleAngle = P.baseTargetAngle;
 let handleAngVel = 0;
 
 const WHIP_CRACK_SOUNDS = ['sounds/A.mp3', 'sounds/B.mp3', 'sounds/C.mp3', 'sounds/D.mp3', 'sounds/E.mp3'];
+const CRACK_PHRASES = ['FASTER!', 'GO FASTER!', 'WORK FASTER!', 'HURRY UP!', 'MOVE IT!'];
+const crackMsgEl = document.getElementById('crack-msg');
+let crackMsgTimer = null;
+
+function showCrackMsg() {
+  crackMsgEl.textContent = CRACK_PHRASES[Math.floor(Math.random() * CRACK_PHRASES.length)];
+  crackMsgEl.classList.add('show');
+  clearTimeout(crackMsgTimer);
+  crackMsgTimer = setTimeout(() => {
+    crackMsgEl.style.transition = 'opacity 0.5s ease-out';
+    crackMsgEl.classList.remove('show');
+    setTimeout(() => { crackMsgEl.style.transition = 'opacity 0.08s ease-in'; }, 500);
+  }, 600);
+}
 
 document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
 document.addEventListener('mousedown', () => {
@@ -362,6 +395,7 @@ function update() {
     if (now - whipSpawnTime >= P.firstCrackGraceMs && now - lastCrackTime > P.crackCooldownMs) {
       lastCrackTime = now;
       playCrackSound();
+      showCrackMsg();
       window.bridge.whipCrack();
     }
   }

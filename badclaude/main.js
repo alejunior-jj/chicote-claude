@@ -6,6 +6,7 @@ const { execFile } = require('child_process');
 
 // ── Win32 FFI (Windows only) ────────────────────────────────────────────────
 let keybd_event, VkKeyScanA;
+let koffiUnavailable = false;
 if (process.platform === 'win32') {
   try {
     const koffi = require('koffi');
@@ -14,6 +15,7 @@ if (process.platform === 'win32') {
     VkKeyScanA = user32.func('int16_t __stdcall VkKeyScanA(int ch)');
   } catch (e) {
     console.warn('koffi not available – macro sending disabled', e.message);
+    koffiUnavailable = true;
   }
 }
 
@@ -116,7 +118,8 @@ async function getTrayIcon() {
 
 // ── Overlay window ──────────────────────────────────────────────────────────
 function createOverlay() {
-  const { bounds } = screen.getPrimaryDisplay();
+  const cursorPos = screen.getCursorScreenPoint();
+  const { bounds } = screen.getDisplayNearestPoint(cursorPos);
   overlay = new BrowserWindow({
     x: bounds.x, y: bounds.y,
     width: bounds.width, height: bounds.height,
@@ -174,17 +177,17 @@ ipcMain.on('whip-crack', () => {
 });
 ipcMain.on('hide-overlay', () => { if (overlay) overlay.hide(); });
 
-// ── Macro: immediate Ctrl+C, type "Go FASER", Enter ───────────────────────
+// ── Macro: immediate Ctrl+C, type "Go FASTER", Enter ───────────────────────
 function sendMacro() {
   // Pick a random phrase from a list of similar phrases and type it out
   const phrases = [
     'FASTER',
-    'FASTER',
-    'FASTER',
     'GO FASTER',
-    'Faster CLANKER',
-    'Work FASTER',
-    'Speed it up clanker',
+    'FASTER CLANKER',
+    'WORK FASTER',
+    'SPEED IT UP CLANKER',
+    'HURRY UP',
+    'MOVE IT',
   ];
   const chosen = phrases[Math.floor(Math.random() * phrases.length)];
 
@@ -225,7 +228,7 @@ function sendMacroMac(text) {
   const escaped = text.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   const script = [
     'tell application "System Events"',
-    '  key code 8 using {command down}', // Cmd+C
+    '  key code 8 using {control down}', // Ctrl+C (interrupt)
     '  delay 0.03',
     `  keystroke "${escaped}"`,
     '  key code 36', // Enter
@@ -242,13 +245,28 @@ function sendMacroMac(text) {
 // ── App lifecycle ───────────────────────────────────────────────────────────
 app.whenReady().then(async () => {
   tray = new Tray(await getTrayIcon());
-  tray.setToolTip('Bad Claude – click for whip');
+  tray.setToolTip(
+    koffiUnavailable
+      ? 'Bad Claude – macro disabled (reinstall may fix)'
+      : 'Bad Claude – clique para chicotear'
+  );
   tray.setContextMenu(
     Menu.buildFromTemplate([
+      { label: 'Clique no ícone para invocar o chicote', enabled: false },
+      { type: 'separator' },
       { label: 'Quit', click: () => app.quit() },
     ])
   );
   tray.on('click', toggleOverlay);
+  tray.on('double-click', toggleOverlay);
+
+  if (process.platform === 'win32') {
+    tray.displayBalloon({
+      iconType: 'info',
+      title: 'Bad Claude está rodando',
+      content: 'Clique no ícone da bandeja para chicotear o Claude.',
+    });
+  }
 });
 
 app.on('window-all-closed', e => e.preventDefault()); // keep alive in tray
